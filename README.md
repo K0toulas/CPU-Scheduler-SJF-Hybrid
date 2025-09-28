@@ -2,7 +2,7 @@
 
 A modified CPU scheduling algorithm based on the **Shortest Job First (SJF)** principle, engineered for **higher system throughput** and improved fairness.
 
-This project implements a custom scheduler within a simulated **Virtual Machine (VM)** environment, extending the standard SJF model by incorporating advanced heuristics to balance performance and task starvation. It was developed as a core assignment for the **Operating Systems (ECE318)** course.
+This project implements a custom scheduler within a simulated **Virtual Machine (VM)** environment, extending the standard SJF model by incorporating advanced heuristics to balance performance and task starvation. It was developed as a core assignment for the Operating Systems (ECE318) course.
 
 ---
 
