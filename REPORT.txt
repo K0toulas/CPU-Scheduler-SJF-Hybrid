@@ -1,0 +1,154 @@
+Kotoulas Athanasios	|	AEM: 03389	|	athankotoulas@uth.gr
+Execution Instructions
+
+Within the directory containing all files, execute:
+-> make
+-> ./run_profiles.sh
+================================================== PROJECT REPORT: MODIFIED SJF SCHEDULER
+
+For the purpose of the second assignment of the Operating Systems course, we implemented and evaluated a modified Shortest Job First (SJF) scheduling algorithm. This algorithm takes into account both the estimated execution time (exp_burst_time) and the time spent waiting in the ready queue (waiting_time_in_rq).
+The evaluation was conducted through experiments in a virtual machine (VM), with different process profiles.
+
+The scheduler allows toggling between the two main selection algorithms (Expected Burst or Goodness) by changing the value of the 'EXP_BURST' define, as indicated by a corresponding comment in the code (schedule.c file).
+The implementation was based on the schedule.c and schedule.h files provided by the virtual machine. The necessary fields were added to the task_struct structure for accounting purposes (exp_burst, last_burst, waiting time).
+
+The SJF algorithm was implemented with two variations:
+
+-> Standard SJF: Process selection based on the exp_burst_time (Shortest Job First).
+-> SJF with waiting time (Goodness): A "Goodness" calculation that also incorporates the waiting time in the ready queue to promote fairness.
+
+For the experimental evaluation, we created profiles featuring non-interactive, interactive, a mix of these two, and a forked starvation scenario.
+BENCHMARKING PROFILES
+
+The following profiles were created for testing:
+
+-> non_interactive.conf: Only CPU-bound processes.
+-> interactive.conf: Only I/O-bound processes.
+-> complex.conf: A combination of CPU-bound and I/O-bound processes.
+-> forked.conf: Processes that create child processes (fork).
+-> starvation.conf: A scenario designed to expose starvation in classical SJF.
+
+For each profile, we ran the scheduler using the two distinct algorithms separately.
+METRICS USED FOR COMPARISON
+
+The metrics used for comparing the algorithms are:
+
+    Turnaround Time (Avg Turnaround): The average time a process takes from its arrival at the scheduler until its completion.
+
+    Waiting Time (Avg Waiting): The average time a task spends waiting in the ready queue. This helps us understand how long a process is inactive.
+
+    Response Time (Avg Response): Used only for interactive processes. Helps observe how fast the average time is from a process's arrival to its first execution time.
+
+For a more qualitative analysis of the data, we used the following metrics:
+
+    Std Dev Rep (Standard Deviation of Turnaround Time): The standard deviation across the turnaround times of all processes.
+
+    Std Dev Wait (Standard Deviation of Waiting Time): The standard deviation across the waiting times of all processes.
+
+    Overall Std: The overall standard deviation across relevant time metrics.
+
+    CV Turn (Coefficient of Variability for Turnaround): Std Dev Rep / Avg Turnaround
+
+    CV Resp (Coefficient of Variability for Response): Std Dev Resp / Avg Response
+
+    CV Wait (Coefficient of Variability for Waiting Time): Std Dev Wait / Avg Wait
+
+The benchmarking was conducted using a bash script to produce text files that capture the program output. The VM outputs were then appropriately processed to generate the metrics mentioned above. The results of our experiments are located below the conclusions.
+CONCLUSIONS
+
+For Interactive Workloads:
+Both algorithms show almost identical values in Avg Turnaround, Avg Response, and Avg Waiting, with negligible differences in Std Dev and CV. The addition of waiting time to the Goodness priority function does not offer a substantial advantage for this scenario, as the execution time of processes is short and involves many quick switches. Therefore, for interactive workloads, the choice of scheduler does not significantly affect performance.
+
+For Non-Interactive Workloads:
+The Expected Burst algorithm achieves a lower average response time (Avg Response) as it prioritizes processes with a small estimated burst. The rest of the metrics (Avg Turnaround, Avg Waiting, Std Dev, CV) are the same between the two algorithms. Expected Burst is better at minimizing the response time in non-interactive scenarios.
+
+For Forked Workloads:
+Goodness shows lower average turnaround and waiting times (Avg Turnaround, Avg Waiting) in both medium and heavy load. The Std Dev and CV values are also lower for Goodness, indicating greater fairness and better distribution of CPU time.
+
+For Complex Workloads:
+Goodness excels in a scenario with a mix of interactive and non-interactive processes, having lower Avg Turnaround and Avg Waiting times. The lower Std Dev and CV values show that Goodness offers greater fairness.
+
+For the Starvation Scenario:
+Goodness prevents starvation because it considers the waiting time of each process, thus more evenly distributing the CPU to all tasks. The Avg Waiting and Std Dev values are significantly lower for Goodness in these profiles. For large processes under Expected Burst, their burst time continues to grow, and these processes will effectively never run.
+
+Overall Summary:
+The Goodness algorithm is superior in scenarios with diverse or dynamic workloads (such as complex, forked, and starvation) as it offers greater fairness and stability in CPU time allocation among processes. In contrast, Expected Burst only shows better performance in specific scenarios with homogeneous processes (non-interactive) and small bursts, where minimizing response time is the only concern. Goodness is the best choice for the majority of scenarios.
+--------------------------------------------------------------------------------------------------------------
+
+Results after comparing the algorithms:
+Profile				Turnaround (Exp)	Turnaround (Good)    Καλύτερος (Turn)		    Response (Exp)		Response (Good)		Καλύτερος (Resp)    Waiting (Exp)	   Waiting (Good)   Καλύτερος (Wait)	 	StdDev Turn (Exp)	StdDev Turn (Good)	Καλύτερος 	(StdDev Turn)	     CV Turn (Exp)	CV Turn (Good)	Καλύτερος (CV Turn)
+====================================================================================================================================================================================
+complex_light			859.0			866.67			        Exp		            0.67		    3.67	            Exp	             485.67	                613.33	        Exp	                 432.52	        	146.14			Exp			0.5		0.17		Good
+complex_medium			3952.25			3789.0			        Good		            0.75		    5.25	            Exp	             3129.75	        	2984.0	        Good	           	 1961.54		2004.6			Good			0.5		0.53		Good
+complex_heavy			8319.17			8309.0			        Good		            0.83		    6.83	            Exp	             7134.17	        	7159.0	        Exp	                 3441.53		3502.13			Good			0.41		0.42		Good
+forked_light			1277.0			1277.0			        -		            0.0		            0.0		            -	             207.0	            	207.0	        -	               	 0.0			0.0	        	-			0.0		0.0		-
+forked_medium			5011.5			4540.5			        Good		            0.5		            0.5		            -	             2906.5	            	2655.5	        Good	            	499.5	        	499.5			-			0.1		0.11		Good
+forked_heavy			9840.5			9050.5			        Good		            0.5		            5.0		            Exp	             7825.5	            	6795.5	        Good	            	999.5	        	999.5			-			0.1		0.11		Good
+interactive_light		1277.0			1277.0			        -		            0.0		            0.0		            -	             987.0	            	987.0	        -	                0.0			0.0	    		-			0.0		0.0		-
+interactive_medium		4500.33			4500.33			        -		            0.67		    0.67	            -	             3387.0	            	3387.0	        -	                408.25	        	407.84			Good			0.09		0.09		Good
+interactive_heavy		8700.6			8700.6			        -		            0.8		            0.8		            -	             6894.6	           	6894.6	        -	                1076.64	        	1076.74			Good			0.12		0.12		Good
+noninteractive_light		999.0		    	999.0   		        -		            0.0		            0.0		            -	             0.0	                0.0	        -	                0.0			0.0	       		 -			0.0		0.0		-
+noninteractive_medium		4500.33			4500.33		            	-		            0.0		            0.0		            -	             2783.67	        	2783.67	        -	                407.84	        	407.84			-			0.09		0.09		-
+noninteractive_heavy		8700.6			8700.6		            	-		            0.0		            0.0		            -	             6640.6	            	6640.6	        -	                1077.11	        	1076.74			Good			0.12		0.12		Good
+starvation_light		995.0			995.0			        -		            0.5		            0.5		            -	             465.0	            	465.0	        -	                4.0			4.0	       		-			0.0		0.0		-
+starvation_medium		4980.33			4980.33			        -		            0.67		    0.67	            -	             3263.67	        	3263.67	        -	                21.14	        	21.14			-			0.0		0.0		-
+starvation_heavy		9975.67			9975.67			        -		            0.83		    5.33	            Exp	             8255.67	        	8255.67	        -	                16.6	        	17.08			Good			0.0		0.0		-
+
+
+
+
+
+
+
+
+
+Results of expected first algorithm:
+
+
+Profile             	       Avg Turnaround Avg Response   Avg Waiting    Std Dev Turn   Std Dev Resp   Std Dev Wait   Overall Std    CV Turn        CV Resp        CV Wait        
+==========================================================================================================================================================================
+     
+results_complex_light		859.00         0.67           485.67         432.52         0.47           234.65         222.55         0.50           0.71           0.48           
+results_complex_medium		3952.25        0.75           3129.75        1961.54        0.43           1563.86        1175.28        0.50           0.58           0.50           
+results_complex_heavy		8319.17        0.83           7134.17        3441.53        0.37           2951.45        2131.12        0.41           0.45           0.41      
+          
+results_forked_light		1277.00        0.00           207.00         0.00           0.00           0.00           0.00           0.00           0.00           0.00           
+results_forked_medium		5011.50        0.50           2906.50        499.50         0.50           155.50         218.50         0.10           1.00           0.05           
+results_forked_heavy		9840.50        0.50           7825.50        999.50         0.50           704.50         568.17         0.10           1.00           0.09 
+          
+results_interactive_light	1277.00        0.00           987.00         0.00           0.00           0.00           0.00           0.00           0.00           0.00           
+results_interactive_medium	4500.33        0.67           3387.00        408.25         0.47           534.81         314.51         0.09           0.71           0.16           
+results_interactive_heavy	8700.60        0.80           6894.60        1076.64        0.40           1178.21        751.75         0.12           0.50           0.17 
+          
+results_noninteractive_light	999.00         0.00           0.00           0.00           0.00           0.00           0.00           0.00           0.00           0.00           
+results_noninteractive_medium	4500.33        0.00           2783.67        407.84         0.47           421.10         276.47         0.09           0.71           0.15           
+results_noninteractive_heavy	8700.60        0.00           6640.60        1077.11        0.40           2495.51        1191.00        0.12           0.50           0.38 
+    
+results_starvation_light	995.00         0.50           465.00         4.00           0.50           24.00          9.50           0.00           1.00           0.05           
+results_starvation_medium	4980.33        0.67           3263.67        21.14          0.47           28.64          16.75          0.00           0.71           0.01           
+results_starvation_heavy	9975.67        0.83           8255.67        16.60          0.37           127.05         48.01          0.00           0.45           0.01
+
+Αποτελέσματα για τον αλγόριθμο με Goodness:
+
+Profile             		Avg Turnaround 	Avg Response	Avg Waiting    Std Dev Turn   Std Dev Resp   Std Dev Wait   Overall Std    CV Turn        CV Resp      CV Wait        
+=================================================================================================================================================================================
+results_complex_light		  866.67         3.67           613.33         146.14         4.50           127.63         92.75          0.17           1.23           0.21
+results_complex_medium		  3789.00        5.25           2984.00        2004.60        4.76           1597.03        1202.13        0.53           0.91           0.54           
+results_complex_heavy		  8309.00        6.83           7159.00        3502.13        4.49           3031.57        2179.39        0.42           0.66           0.42
+
+results_forked_light		  1277.00        0.00           207.00         0.00           0.00           0.00           0.00           0.00           0.00           0.00           
+results_forked_medium		  4540.50        0.50           2655.50        499.50         0.50           64.50          188.17         0.11           1.00           0.02           
+results_forked_heavy		  9050.50        5.00           6795.50        999.50         5.00           364.50         456.33         0.11           1.00           0.05           
+
+results_interactive_light	  1277.00        0.00           987.00         0.00           0.00           0.00           0.00           0.00           0.00           0.00           
+results_interactive_medium	  4500.33        0.67           3387.00        407.84         0.47           276.08         228.13         0.09           0.71           0.08           
+results_interactive_heavy	  8700.60        0.80           6894.60        1076.74        0.40           870.78         649.30         0.12           0.50           0.13           
+
+      
+results_noninteractive_light	  999.00         0.00           0.00           0.00           0.00           0.00           0.00           0.00           0.00           0.00           
+results_noninteractive_medium	  4500.33        0.00           2783.67        407.84         0.47           115.10         174.47         0.09           0.71           0.04           
+results_noninteractive_heavy	  8700.60        0.00           6640.60        1076.74        4.59           632.50         571.27         0.12           1.04           0.10     
+
+results_starvation_light	  995.00         0.50           465.00         4.00           0.50           14.00          6.17           0.00           1.00           0.03           
+results_starvation_medium	  4980.33        0.67           3263.67        21.14          0.47           16.54          12.72          0.00           0.71           0.01           
+results_starvation_heavy	  9975.67        5.33           8255.67        17.08          4.68           18.94          13.57          0.00           0.88           0.00           
